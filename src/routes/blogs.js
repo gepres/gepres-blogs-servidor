@@ -1,0 +1,78 @@
+const express = require('express');
+const router = express.Router();
+const cloudinary = require('cloudinary')
+const fs = require('fs-extra');
+const Blog = require('../models/Blog')
+var http = require('http');
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
+})
+
+// leer 
+router.get('/', async (req, res) => {
+  // res.send('API blog ira aqui')
+  const Blogs = await Blog.find({})
+  res.json(Blogs)
+})
+
+// Leer un elemento
+router.get('/:id', async (req, res) => {
+  const blog = await Blog.findById(req.params.id,);
+  await Blog.findByIdAndUpdate(req.params.id, {$inc : {views : 1}})
+  res.json(blog);
+})
+
+// Agregar
+router.post('/', async (req, res) => {
+  // const blog = new Blog(req.body)
+  // console.log(req.body);
+  // console.log(req.file);
+  
+  const {title,description,content,category,date,author,link} = req.body
+
+
+  const result = await cloudinary.v2.uploader.upload(req.file.path, {
+    folder: 'blog'
+  });
+
+  const blog = new Blog({
+    title: title,
+    description: description,
+    date:date,
+    author:author,
+    content:content,
+    category:category,
+    link:link,
+    imageURL: result.url,
+    public_id: result.public_id
+  })
+
+  await blog.save()
+  await fs.unlink(req.file.path)
+  res.json({
+    status: 'tarea guardada'
+  })
+})
+
+// editar
+router.put('/:id', async (req, res) => {
+  // console.log(req.params, req.body);
+  await Blog.findByIdAndUpdate(req.params.id, req.body)
+  res.json({
+    status: 'tarea actualizada'
+  })
+})
+
+// eliminar
+router.delete('/:id', async (req, res) => {
+  const {id} = req.params;
+  const blog = await Blog.findByIdAndDelete(id)
+  const result = await cloudinary.v2.uploader.destroy(blog.public_id)
+  res.json({
+    status: 'tarea eliminada'
+  })
+})
+
+module.exports = router;
