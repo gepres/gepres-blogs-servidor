@@ -11,7 +11,7 @@ const Blog = new Schema({
     default:'Genaro Pretill',
   },
   date: {
-    type: Number,
+    type: Date,
     default: Date.now
   },
   description: {

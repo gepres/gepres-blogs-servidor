@@ -3,7 +3,7 @@ const router = express.Router();
 const cloudinary = require('cloudinary')
 const fs = require('fs-extra');
 const Blog = require('../models/Blog')
-var http = require('http');
+
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
@@ -17,12 +17,20 @@ router.get('/', async (req, res) => {
   res.json(Blogs)
 })
 
+// leer visitas de mayor a menor
+router.get('/views', async (req, res) => {
+  // res.send('API blog ira aqui')
+  const Blogs = await Blog.find({}).sort({views: -1})
+  res.json(Blogs)
+})
+
 // Leer un elemento
 router.get('/:id', async (req, res) => {
-  const blog = await Blog.findById(req.params.id,);
+  const blog = await Blog.findById(req.params.id);
   await Blog.findByIdAndUpdate(req.params.id, {$inc : {views : 1}})
   res.json(blog);
 })
+
 
 // Agregar
 router.post('/', async (req, res) => {
