@@ -3,6 +3,7 @@ const router = express.Router();
 const cloudinary = require('cloudinary')
 const fs = require('fs-extra');
 const Blog = require('../models/Blog')
+const auth = require('../middleware/auth')
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -11,22 +12,29 @@ cloudinary.config({
 })
 
 // leer 
-router.get('/', async (req, res) => {
+router.get('/',auth, async (req, res) => {
   // res.send('API blog ira aqui')
-  const Blogs = await Blog.find({})
+  const Blogs = await Blog.find({}).populate('category', 'name')
+  res.json(Blogs)
+})
+
+// leer visitas que estan permitidas
+router.get('/show',async (req, res) => {
+  // res.send('API blog ira aqui')
+  const Blogs = await Blog.find({show: true}).populate('category', 'name')
   res.json(Blogs)
 })
 
 // leer visitas de mayor a menor
-router.get('/views', async (req, res) => {
+router.get('/views' ,async (req, res) => {
   // res.send('API blog ira aqui')
-  const Blogs = await Blog.find({}).sort({views: -1})
+  const Blogs = await Blog.find({show: true}).sort({views: -1}).populate('category', 'name')
   res.json(Blogs)
 })
 
 // Leer un elemento
 router.get('/:id', async (req, res) => {
-  const blog = await Blog.findById(req.params.id);
+  const blog = await Blog.findById(req.params.id).populate('category', 'name');
   await Blog.findByIdAndUpdate(req.params.id, {$inc : {views : 1}})
   res.json(blog);
 })
@@ -38,7 +46,7 @@ router.post('/', async (req, res) => {
   // console.log(req.body);
   // console.log(req.file);
   
-  const {title,description,content,category,date,author,link} = req.body
+  const {title,description,content,category,date,author,link,show} = req.body
 
 
   const result = await cloudinary.v2.uploader.upload(req.file.path, {
@@ -53,6 +61,7 @@ router.post('/', async (req, res) => {
     content:content,
     category:category,
     link:link,
+    show:show,
     imageURL: result.url,
     public_id: result.public_id
   })

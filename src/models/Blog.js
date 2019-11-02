@@ -23,8 +23,8 @@ const Blog = new Schema({
     require: [true, 'El contenido del post es obligatorio']
   },
   category:{
-    type: String,
-    require: [true, 'La categoria del post es obligatorio']
+    type: mongoose.Schema.Types.ObjectId,
+    ref:'category'
   },
   link:String,
   views: {
@@ -35,6 +35,10 @@ const Blog = new Schema({
   public_id:{
     type: String,
     unique:true
+  },
+  show:{
+    type:Boolean,
+    default:true
   }
 });
 
