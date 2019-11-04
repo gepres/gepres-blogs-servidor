@@ -35,6 +35,19 @@ router.get('/views' ,async (req, res) => {
 // Leer un elemento
 router.get('/:id', async (req, res) => {
   const blog = await Blog.findById(req.params.id).populate('category', 'name');
+  if(!blog.show){
+    const jwtToken = req.headers.token
+    if (!jwtToken) return res.status(401).send('Acceso Denegado. Necesitamos un token valido')
+    try {
+      const payload = jwt.verify(jwtToken, process.env.SECRET_KEY)
+      req.blog = payload
+      await Blog.findByIdAndUpdate(req.params.id, {$inc : {views : 1}})
+      res.json(blog);
+      next()
+    } catch (e) {
+      res.status(400).send('Acceso Denegado. Token no valido')
+    }
+  }
   await Blog.findByIdAndUpdate(req.params.id, {$inc : {views : 1}})
   res.json(blog);
 })
