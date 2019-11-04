@@ -4,6 +4,7 @@ const cloudinary = require('cloudinary')
 const fs = require('fs-extra');
 const Blog = require('../models/Blog')
 const auth = require('../middleware/auth')
+const jwt = require('jsonwebtoken')
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -35,7 +36,7 @@ router.get('/views' ,async (req, res) => {
 // Leer un elemento
 router.get('/:id', async (req, res) => {
   const blog = await Blog.findById(req.params.id).populate('category', 'name');
-  if(!blog.show){
+  if(blog.show === false){
     const jwtToken = req.headers.token
     if (!jwtToken) return res.status(401).send('Acceso Denegado. Necesitamos un token valido')
     try {
@@ -43,13 +44,12 @@ router.get('/:id', async (req, res) => {
       req.blog = payload
       await Blog.findByIdAndUpdate(req.params.id, {$inc : {views : 1}})
       res.json(blog);
-      next()
     } catch (e) {
       res.status(400).send('Acceso Denegado. Token no valido')
     }
   }
-  await Blog.findByIdAndUpdate(req.params.id, {$inc : {views : 1}})
-  res.json(blog);
+   await Blog.findByIdAndUpdate(req.params.id, {$inc : {views : 1}})
+    res.json(blog);
 })
 
 
