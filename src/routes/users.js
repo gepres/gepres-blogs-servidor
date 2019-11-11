@@ -3,10 +3,10 @@ const router = express.Router();
 const User = require('../models/User')
 const { check, validationResult } = require('express-validator');
 const bcrypt = require('bcrypt');
-
+const auth = require('../middleware/auth')
 
 // leer los datos
-router.get('/', async (req, res) => {
+router.get('/', auth, async (req, res) => {
   const Users = await User.find({})
   res.json(Users)
 })
@@ -21,7 +21,7 @@ router.get('/:id', async (req, res) => {
 })
 
 // Agregar datos
-router.post('/', [
+router.post('/', auth, [
   check('name').isLength({min:3}),
   check('email').isEmail(),
   check('password').isLength({min:3})
@@ -60,7 +60,7 @@ router.post('/', [
 })
 
 // Actualizar datos
-router.put('/:id', async (req, res) => {
+router.put('/:id', auth,async (req, res) => {
   const user = await User.findByIdAndUpdate(req.params.id, req.body)
   if (!user) {
     return res.status(404).send('No hemos encontrado un usuario con ese ID')
@@ -71,7 +71,7 @@ router.put('/:id', async (req, res) => {
 })
 
   // eliminar
-  router.delete('/:id', async (req, res) => {
+  router.delete('/:id', auth, async (req, res) => {
     const {
       id
     } = req.params;

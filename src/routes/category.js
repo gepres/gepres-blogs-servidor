@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Category = require('../models/Category')
+const auth = require('../middleware/auth')
 
 // leer datos
 router.get('/', async (req, res) => {
@@ -16,7 +17,7 @@ router.get('/:id', async (req, res) => {
 
 
 // Agregar datos
-router.post('/', async (req, res) => {
+router.post('/', auth,async (req, res) => {
   const category = new Category(req.body)
   await category.save()
   res.json({
@@ -25,7 +26,7 @@ router.post('/', async (req, res) => {
 })
 
 //Actualizar datos
-router.put('/:id',async (req,res) => {
+router.put('/:id', auth, async (req, res) => {
   await Category.findByIdAndUpdate(req.params.id, req.body)
   res.json({
     status: 'dato actualizado'
@@ -34,7 +35,7 @@ router.put('/:id',async (req,res) => {
 
 
 // Eliminar datos
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', auth, async (req, res) => {
   const {id} = req.params;
   const category = await Category.findByIdAndDelete(id)
   res.json({
