@@ -22,7 +22,7 @@ const User = new Schema({
   }
 })
 
-User.methods.generateJWT = () => {
+User.methods.generateJWT = function() {
    return jwt.sign({_id:this._id,name:this.name}, process.env.SECRET_KEY)
 }
 

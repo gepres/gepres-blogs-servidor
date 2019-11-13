@@ -1,4 +1,5 @@
 const express = require('express');
+const exphbs = require("express-handlebars");
 const morgan = require('morgan');
 const multer = require('multer')
 const path = require('path')
@@ -8,15 +9,13 @@ const cors = require('cors')
 const app = express();
 require('./database');
 app.use(cors())
-// app.use((req, res, next) => {
-//   // https://enable-cors.org/
-//   res.header('Access-Control-Allow-Origin', '*')
-//   res.header("Access-Control-Allow-Methods", 'GET,POST,PUT,DELETE,OPTIONS')
-//   next();
-// })
+
 
 // settings
 app.set('port', process.env.PORT || 3000);
+app.set('views', path.join(__dirname, 'views'))
+app.engine("handlebars", exphbs());
+app.set("view engine", "handlebars");
 
 // middlewares
 app.use(morgan('dev'))
@@ -43,10 +42,13 @@ app.use('/api/users', require('./routes/users'))
 app.use('/api/auth', require('./routes/auth'))
 
 // static files
-app.get('/', function (req, res) {
-  res.send('Hola Mundo!');
+app.get("/", function(req, res) {
+  res.render("home");
 });
-// app.use(express.static())
+// app.get("/", function(req, res) {
+//   res.send("Hola Mundo!");
+// });
+// app.use(express.static(path.join(__dirname, 'public')))
 
 module.exports = app;
 

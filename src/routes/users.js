@@ -12,7 +12,7 @@ router.get('/', auth, async (req, res) => {
 })
 
 // leer un solo dato
-router.get('/:id', async (req, res) => {
+router.get('/:id', auth,async (req, res) => {
   const user = await User.findById(req.params.id);
   if (!user) {
     return res.status(404).send('No hemos encontrado un usuario con ese ID')

@@ -1,5 +1,9 @@
 # API REST de blogs
-* Servidor para un blogs utilizando nodejs express y cloudinary como almacén de imágenes
+**Servidor para un blogs utilizando:** 
+* Nodejs 
+* Express.js
+* Cloudinary *como almacén de imágenes*.
+* JWT *para autentificación*.
 
 ### Utilizar 
 * descargar

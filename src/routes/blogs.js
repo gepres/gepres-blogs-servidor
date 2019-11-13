@@ -54,7 +54,7 @@ router.get('/:id', async (req, res) => {
 
 
 // Agregar
-router.post('/', async (req, res) => {
+router.post('/',auth ,async (req, res) => {
   // const blog = new Blog(req.body)
   // console.log(req.body);
   // console.log(req.file);
@@ -87,7 +87,7 @@ router.post('/', async (req, res) => {
 })
 
 // editar
-router.put('/:id', async (req, res) => {
+router.put('/:id',auth,async (req, res) => {
   // console.log(req.params, req.body);
   await Blog.findByIdAndUpdate(req.params.id, req.body)
   res.json({
@@ -96,7 +96,7 @@ router.put('/:id', async (req, res) => {
 })
 
 // eliminar
-router.delete('/:id', async (req, res) => {
+router.delete('/:id',auth ,async (req, res) => {
   const {id} = req.params;
   const blog = await Blog.findByIdAndDelete(id)
   const result = await cloudinary.v2.uploader.destroy(blog.public_id)
