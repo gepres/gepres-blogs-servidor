@@ -61,10 +61,9 @@ router.post('/',auth ,async (req, res) => {
   
   const {title,description,content,category,date,author,link,show} = req.body
 
-
-  const result = await cloudinary.v2.uploader.upload(req.file.path, {
-    folder: 'blog'
-  });
+  const result = await cloudinary.v2.uploader.upload(req.file.path,{
+        folder: 'blog'
+      });
 
   const blog = new Blog({
     title: title,
@@ -75,7 +74,9 @@ router.post('/',auth ,async (req, res) => {
     category:category,
     link:link,
     show:show,
-    imageURL: result.url,
+    // result.url | http
+    // result.secure_url | https
+    imageURL: result.secure_url,
     public_id: result.public_id
   })
 
