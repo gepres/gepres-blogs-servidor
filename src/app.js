@@ -40,6 +40,7 @@ app.use('/api/blogs', require('./routes/blogs'))
 app.use('/api/category', require('./routes/category'))
 app.use('/api/users', require('./routes/users'))
 app.use('/api/auth', require('./routes/auth'))
+app.use('/api/send-email', require('./routes/sendEmail'))
 
 // static files
 app.get("/", function(req, res) {
