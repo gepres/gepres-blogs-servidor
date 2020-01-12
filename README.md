@@ -1,5 +1,5 @@
 # API REST de blogs
-* [link de heroku](https://blogs-example.herokuapp.com/)
+* [link de heroku](https://gepres-blogs-server.herokuapp.com/)
 **Servidor para un blogs utilizando:** 
 * Nodejs 
 * Express.js
